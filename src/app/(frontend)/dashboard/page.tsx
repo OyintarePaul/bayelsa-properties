@@ -4,14 +4,27 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { headers } from 'next/headers'
 import { Button } from '@/components/ui/button'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ListingRow } from '@/components/dashboard/listing-row'
 import { upgradeToOwner } from '@/app/(frontend)/auth/actions'
+import { MyInspections } from '@/components/dashboard/my-inspections'
 import type { Property } from '@/payload-types'
 
 export const metadata = { title: 'Dashboard | Bayelsa Properties' }
 
-export default async function DashboardPage() {
+const SAVED_MESSAGES: Record<string, string> = {
+  pending: 'Listing submitted. It will go live once an admin approves it.',
+  resubmitted: 'Changes submitted. They will go live once an admin approves them.',
+  updated: 'Listing updated.',
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ saved?: string }>
+}) {
+  const { saved } = await searchParams
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) redirect('/login')
@@ -42,6 +55,12 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground">Welcome back</p>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{user.name}</h1>
         </div>
+
+        {saved && SAVED_MESSAGES[saved] && (
+          <Alert>
+            <AlertDescription>{SAVED_MESSAGES[saved]}</AlertDescription>
+          </Alert>
+        )}
 
         {/* Owner and admin: listings */}
         {isOwner && (
@@ -101,12 +120,9 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">My inspections</CardTitle>
-              <CardDescription>Coming soon: book and track property inspections.</CardDescription>
-            </CardHeader>
-          </Card>
+          <div className="sm:col-span-2">
+            <MyInspections user={user} />
+          </div>
         </section>
 
         {/* Admin only: link to Payload */}

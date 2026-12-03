@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     properties: Property;
+    bookings: Booking;
     media: Media;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     properties: PropertiesSelect<false> | PropertiesSelect<true>;
+    bookings: BookingsSelect<false> | BookingsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -204,6 +206,38 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings".
+ */
+export interface Booking {
+  id: number;
+  property: number | Property;
+  user: number | User;
+  /**
+   * Owner of the listing, set automatically
+   */
+  owner: number | User;
+  slotDate: string;
+  slotTime: '10:00' | '12:00' | '14:00';
+  /**
+   * Amount in Naira at the time of booking
+   */
+  fee: number;
+  status: 'pending_payment' | 'confirmed' | 'cancelled';
+  paymentReference?: string | null;
+  paidAt?: string | null;
+  /**
+   * Copied from the visitor account
+   */
+  visitorName?: string | null;
+  /**
+   * Copied from the visitor account
+   */
+  visitorPhone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -233,6 +267,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'properties';
         value: number | Property;
+      } | null)
+    | ({
+        relationTo: 'bookings';
+        value: number | Booking;
       } | null)
     | ({
         relationTo: 'media';
@@ -326,6 +364,25 @@ export interface PropertiesSelect<T extends boolean = true> {
   status?: T;
   rejectionReason?: T;
   isSample?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bookings_select".
+ */
+export interface BookingsSelect<T extends boolean = true> {
+  property?: T;
+  user?: T;
+  owner?: T;
+  slotDate?: T;
+  slotTime?: T;
+  fee?: T;
+  status?: T;
+  paymentReference?: T;
+  paidAt?: T;
+  visitorName?: T;
+  visitorPhone?: T;
   updatedAt?: T;
   createdAt?: T;
 }

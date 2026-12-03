@@ -4,6 +4,7 @@ import type { Media, Property } from '@/payload-types'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { StatusBadge } from './status-badge'
+import { DeleteListingButton } from './delete-listing-button'
 import { formatNaira } from '@/lib/property-options'
 
 export function ListingRow({ property }: { property: Property }) {
@@ -37,13 +38,14 @@ export function ListingRow({ property }: { property: Property }) {
             <p className="text-sm text-red-700">Reason: {property.rejectionReason}</p>
           )}
 
-          <div className="mt-auto flex flex-wrap gap-2 pt-2">
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
             <Button size="sm" variant="outline" render={<Link href={`/properties/${property.id}`} />}>
               View
             </Button>
             <Button size="sm" render={<Link href={`/dashboard/${property.id}/edit`} />}>
               Edit
             </Button>
+            <DeleteListingButton id={property.id} title={property.title} />
           </div>
         </div>
       </CardContent>

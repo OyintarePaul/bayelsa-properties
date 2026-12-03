@@ -1,0 +1,96 @@
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { SLOT_TIMES } from '@/lib/booking-config'
+import { formatNaira } from '@/lib/property-options'
+import Link from "next/link";
+import type { Booking, Property } from '@/payload-types'
+
+const STATUS: Record<string, { label: string; className: string }> = {
+  pending_payment: {
+    label: 'Awaiting payment',
+    className: 'border-amber-300 bg-amber-50 text-amber-800',
+  },
+  confirmed: {
+    label: 'Confirmed',
+    className: 'border-green-300 bg-green-50 text-green-800',
+  },
+  cancelled: {
+    label: 'Cancelled',
+    className: 'border-red-300 bg-red-50 text-red-800',
+  },
+}
+
+const dateFormat = new Intl.DateTimeFormat('en-NG', {
+  timeZone: 'Africa/Lagos',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})
+
+const timeLabel = Object.fromEntries(SLOT_TIMES.map((s) => [s.value, s.label]))
+
+export async function MyInspections({ user }: { user: { id: number | string; name: string } }) {
+  const payload = await getPayload({ config })
+  // Access rules decide which bookings this user can read
+  const { docs } = await payload.find({
+    collection: 'bookings',
+    sort: '-slotDate',
+    depth: 1,
+    limit: 20,
+    user,
+    overrideAccess: false,
+  })
+  const bookings = docs as Booking[]
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">My inspections</CardTitle>
+        <CardDescription>Visits you have booked, and visits booked on your listings.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {bookings.length === 0 ? (
+          <div className="flex flex-col items-start gap-3 py-2">
+            <p className="text-sm text-muted-foreground">No inspections yet.</p>
+            <Button variant="outline" size="sm" render={<Link href="/properties" />}>
+              Browse listings
+            </Button>
+          </div>
+        ) : (
+          bookings.map((b) => {
+            const property = typeof b.property === 'object' && b.property ? (b.property as Property) : null
+            const ownerId = typeof b.owner === 'object' && b.owner ? b.owner.id : b.owner
+            const isMine = String(ownerId) === String(user.id)
+            const status = STATUS[b.status] ?? STATUS.pending_payment
+
+            return (
+              <div key={b.id} className="rounded-lg border p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{property?.title ?? 'Listing'}</p>
+                  <Badge variant="outline" className={status.className}>
+                    {status.label}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {dateFormat.format(new Date(b.slotDate))} at {timeLabel[b.slotTime] ?? b.slotTime}
+                  {' · '}
+                  {formatNaira(b.fee)}
+                </p>
+                {isMine && (
+                  <p className="mt-2 text-sm">
+                    Visitor: {b.visitorName}
+                    {b.visitorPhone ? ` · ${b.visitorPhone}` : ''}
+                  </p>
+                )}
+              </div>
+            )
+          })
+        )}
+      </CardContent>
+    </Card>
+  )
+}

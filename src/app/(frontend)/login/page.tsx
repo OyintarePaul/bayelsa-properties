@@ -1,10 +1,14 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { getCurrentUser } from '@/lib/session'
 import { LoginForm } from '../auth/forms'
 
 export const metadata = { title: 'Log in | Bayelsa Properties' }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  if (await getCurrentUser()) redirect('/dashboard')
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-10">
       <Card className="w-full max-w-md">

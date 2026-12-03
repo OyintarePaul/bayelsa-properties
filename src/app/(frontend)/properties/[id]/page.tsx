@@ -8,6 +8,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import { PropertyGallery } from '@/components/properties/property-gallery'
 import { phoneHref, whatsappHref } from '@/lib/contact'
 import { getVisibleProperty } from '@/lib/property-detail'
+import { BookInspectionForm } from '@/components/properties/book-inspection-form'
+import { INSPECTION_FEE_NAIRA } from '@/lib/booking-config'
+import { bookingRange } from '@/lib/booking-dates'
+import { getCurrentUser } from '@/lib/session'
 import {
   LGA_OPTIONS,
   LISTING_TYPE_OPTIONS,
@@ -50,6 +54,15 @@ export default async function PropertyDetailPage({
   )
 
   const isApproved = property.status === 'approved'
+  const user = await getCurrentUser()
+  const range = bookingRange()
+  const ownerId =
+    typeof property.owner === 'object' && property.owner ? property.owner.id : property.owner
+  const bookingState: 'guest' | 'owner' | 'visitor' = !user
+    ? 'guest'
+    : String(ownerId) === String(user.id)
+      ? 'owner'
+      : 'visitor'
 
   return (
     <main className="min-h-screen bg-muted/30">
@@ -158,6 +171,18 @@ export default async function PropertyDetailPage({
                 </div>
               </CardContent>
             </Card>
+
+            {isApproved && (
+                <div className="mt-6">
+                  <BookInspectionForm
+                    propertyId={property.id}
+                    fee={INSPECTION_FEE_NAIRA}
+                    min={range.min}
+                    max={range.max}
+                    state={bookingState}
+                  />
+                </div>
+            )}
           </aside>
         </div>
       </div>
