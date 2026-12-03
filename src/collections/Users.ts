@@ -23,6 +23,17 @@ export const Users: CollectionConfig = {
     update: ownOrAdmin,
     delete: isAdmin,
   },
+  hooks: {
+    beforeChange: [
+      ({ data, operation, req }) => {
+        if (operation !== 'create') return data
+        if (req.user?.role === 'admin') return data
+        // Public signup may only choose user or owner, never admin
+        if (data.role !== 'owner') data.role = 'user'
+        return data
+      },
+    ],
+  },
   admin: {
     useAsTitle: 'name',
   },
@@ -40,7 +51,6 @@ export const Users: CollectionConfig = {
         { label: 'Admin', value: 'admin' },
       ],
       access: {
-        create: adminOnly,
         update: adminOnly,
       },
     },

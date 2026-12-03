@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
           pathname: '/storage/v1/object/public/**',
         },
       ],
+      localPatterns: [
+        {
+          pathname: '/api/media/file/**',
+          search: '?prefix=media',
+        },
+      ],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

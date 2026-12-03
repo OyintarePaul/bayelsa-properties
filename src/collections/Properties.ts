@@ -34,24 +34,34 @@ export const Properties: CollectionConfig = {
   },
   access: {
     read: canRead,
-    create: ({ req }) => Boolean(req.user),
+    // Only owners and admins can create listings
+    create: ({ req }) => req.user?.role === 'owner' || req.user?.role === 'admin',
     update: ownOrAdmin,
     delete: ownOrAdmin,
   },
   hooks: {
     beforeChange: [
       ({ data, operation, req }) => {
-        if (operation !== 'create' || !req.user) return data
+        if (!req.user) return data
+        const isAdmin = req.user.role === 'admin'
 
-        if (req.user.role === 'admin') {
-          // Admin-created listings default to the admin as owner unless set
-          if (!data.owner) data.owner = req.user.id
+        if (operation === 'create') {
+          if (isAdmin) {
+            // Admin-created listings default to the admin as owner unless set
+            if (!data.owner) data.owner = req.user.id
+            return data
+          }
+          // Everyone else: always owner = self, always pending
+          data.owner = req.user.id
+          data.status = 'pending'
           return data
         }
 
-        // Everyone else: always owner = self, always pending
-        data.owner = req.user.id
-        data.status = 'pending'
+        // Owner edits (including resubmitting a rejected listing) go back to pending
+        if (operation === 'update' && !isAdmin) {
+          data.status = 'pending'
+        }
+
         return data
       },
     ],
