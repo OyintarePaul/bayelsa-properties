@@ -110,8 +110,8 @@ export default async function HomePage() {
           <Stat value={String(total)} label="Approved listings" />
           <Stat value={String(LGA_OPTIONS.length)} label="Areas covered" />
           <Stat
-            value="Admin"
-            label="Reviewed before going live"
+            value="100%"
+            label="Listings reviewed by an admin"
             className="col-span-2 sm:col-span-1"
           />
         </div>
@@ -176,7 +176,6 @@ export default async function HomePage() {
                 'Open a listing and check the photos and details.',
                 'Chat with the owner on WhatsApp, or call them.',
               ]}
-              note="Inspection booking is coming soon."
               cta={{ label: 'Browse listings', href: '/properties' }}
             />
             <Path
@@ -211,7 +210,7 @@ export default async function HomePage() {
             <Feature icon={<ShieldCheck className="size-5" />} title="Reviewed listings">
               Every property is checked by an admin before it goes live.
             </Feature>
-            <Feature icon={<Eye className="size-5" />} title="Inspections (coming soon)">
+            <Feature icon={<Eye className="size-5" />} title="Property Inspections">
               Book a visit to see a property before you commit.
             </Feature>
             <Feature icon={<MapPin className="size-5" />} title="Local focus">
@@ -255,7 +254,7 @@ export default async function HomePage() {
             <Link href="/signup" className="hover:text-foreground">Sign up</Link>
             <Link href="/login" className="hover:text-foreground">Log in</Link>
           </nav>
-          <p>© {new Date().getFullYear()} Bayelsa Homes. Demo site.</p>
+          <p>© {new Date().getFullYear()} Bayelsa Homes.</p>
         </div>
       </footer>
     </main>

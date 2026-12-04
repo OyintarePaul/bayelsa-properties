@@ -26,7 +26,6 @@ const FILTER_KEYS = ['listingType', 'lga', 'type', 'minPrice', 'maxPrice'] as co
 const listingTabs = [{ value: ALL, label: 'All' }, ...LISTING_TYPE_OPTIONS]
 const areaItems = [{ value: ALL, label: 'All areas' }, ...LGA_OPTIONS]
 const typeItems = [{ value: ALL, label: 'All types' }, ...TYPE_OPTIONS]
-
 const priceOptions = PRICE_STEPS.map((v) => ({ value: String(v), label: shortNaira(v) }))
 const minPriceItems = [{ value: ALL, label: 'Any min' }, ...priceOptions]
 
@@ -38,10 +37,9 @@ export function PropertyFilters() {
 
   const current = (key: string) => searchParams.get(key) ?? ALL
   const hasFilters = FILTER_KEYS.some((k) => searchParams.has(k))
-
-  // Max options must be above the chosen min
   const minValue = Number(searchParams.get('minPrice'))
   const hasMin = PRICE_STEPS.includes(minValue)
+
   const maxPriceItems = [
     { value: ALL, label: 'Any max' },
     ...PRICE_STEPS.filter((v) => !hasMin || v > minValue).map((v) => ({
@@ -64,7 +62,6 @@ export function PropertyFilters() {
 
   function onMinPriceChange(value: string | null) {
     const changes: Record<string, string | null> = { minPrice: value }
-    // If the new min meets or passes the current max, clear the max
     const max = Number(searchParams.get('maxPrice'))
     if (value && value !== ALL && max && max <= Number(value)) {
       changes.maxPrice = null
@@ -77,7 +74,7 @@ export function PropertyFilters() {
   }
 
   return (
-    <div className="space-y-4 rounded-xl border bg-background p-4 shadow-sm sm:p-5">
+    <div className="space-y-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-border sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs
           value={current('listingType')}
