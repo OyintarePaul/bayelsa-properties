@@ -1,7 +1,10 @@
 import path from 'path'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import data from './properties.seed.json'
+import type { Property } from '@/payload-types'
+import rawData from './properties.seed.json'
+
+const data = rawData as Omit<Property, 'id' | 'createdAt' | 'updatedAt'>[]
 
 const run = async () => {
   const payload = await getPayload({ config })
@@ -23,11 +26,10 @@ const run = async () => {
 
   // 3. Create the listings
   for (const item of data) {
-    const { id, ...rest } = item
     await payload.create({
       collection: 'properties',
       data: {
-        ...rest,
+        ...item,
         images: [placeholder.id],
       },
       overrideAccess: true,
