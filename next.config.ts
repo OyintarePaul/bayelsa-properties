@@ -8,7 +8,7 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns: [
+      remotePatterns: [
         {
           protocol: 'https',
           hostname: '*.supabase.co',
@@ -20,8 +20,11 @@ const nextConfig: NextConfig = {
           pathname: '/api/media/file/**',
           search: '?prefix=media',
         },
+        {
+          pathname: '/images/**',
+        },
       ],
-  },
+    },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
