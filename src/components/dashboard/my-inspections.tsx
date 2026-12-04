@@ -38,7 +38,7 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
   // Access rules decide which bookings this user can read
   const { docs } = await payload.find({
     collection: 'bookings',
-    sort: '-slotDate',
+    sort: '-createdAt',
     depth: 1,
     limit: 20,
     user,
