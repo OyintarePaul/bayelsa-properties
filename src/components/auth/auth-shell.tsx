@@ -14,7 +14,7 @@ export function AuthShell({
   children: React.ReactNode
 }) {
   return (
-    <main className="grid min-h-screen lg:grid-cols-2">
+    <main className="grid min-h-[calc(100svh-4rem)] lg:h-[calc(100svh-4rem)] lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-primary lg:block">
         <Image
           src="/images/house-duplex.jpg"
@@ -25,7 +25,7 @@ export function AuthShell({
           className="object-cover opacity-70"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/60 to-transparent" />
-        <div className="relative flex h-full flex-col justify-end p-12 text-white">
+        <div className="relative flex h-full flex-col justify-end p-12 pb-16 text-white">
           <p className="max-w-md text-4xl leading-tight font-extrabold tracking-tight">
             Homes, land and shops across Bayelsa
           </p>
@@ -35,8 +35,12 @@ export function AuthShell({
         </div>
       </div>
 
-      <div className="flex flex-col px-4 py-8 sm:px-10">
-        <Link href="/" aria-label="Bayelsa Homes home" className="w-fit">
+      <div className="flex flex-col overflow-y-auto px-4 py-8 sm:px-10">
+        <Link
+          href="/"
+          aria-label="Bayelsa Homes home"
+          className="hidden w-fit lg:inline-flex"
+        >
           <Logo />
         </Link>
 
