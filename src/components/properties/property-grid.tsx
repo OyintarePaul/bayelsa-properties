@@ -1,4 +1,4 @@
-import SearchX from 'lucide-react/dist/esm/icons/search-x'
+import { SearchX } from "lucide-react";
 import type { Property } from '@/payload-types'
 import { PropertyCard } from './property-card'
 
