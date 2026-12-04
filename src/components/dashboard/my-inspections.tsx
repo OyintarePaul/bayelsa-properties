@@ -34,10 +34,21 @@ const dateFormat = new Intl.DateTimeFormat('en-NG', {
 
 const timeLabel = Object.fromEntries(SLOT_TIMES.map((s) => [s.value, s.label]))
 
-export async function MyInspections({ user }: { user: { id: number | string; name: string } }) {
+export async function MyInspections({
+  user,
+  mode,
+}: {
+  user: { id: number | string; name: string }
+  mode: 'booked' | 'received'
+}) {
+  const isReceived = mode === 'received'
   const payload = await getPayload({ config })
+
   const { docs } = await payload.find({
     collection: 'bookings',
+    where: isReceived
+      ? { owner: { equals: user.id } }
+      : { user: { equals: user.id } },
     sort: '-createdAt',
     depth: 1,
     limit: 20,
@@ -55,9 +66,13 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
             <CalendarCheck className="size-5" />
           </span>
           <div>
-            <CardTitle className="text-base">My inspections</CardTitle>
+            <CardTitle className="text-base">
+              {isReceived ? 'Visits to my listings' : 'Inspections I booked'}
+            </CardTitle>
             <CardDescription>
-              Visits you have booked, and visits booked on your listings.
+              {isReceived
+                ? 'Visitors who booked an inspection on your properties.'
+                : 'Visits you have booked on listings.'}
             </CardDescription>
           </div>
         </div>
@@ -65,18 +80,24 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
 
       <CardContent className="space-y-3">
         {bookings.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 py-2">
-            <p className="text-sm text-muted-foreground">No inspections yet.</p>
-            <Button variant="outline" size="sm" render={<Link href="/properties" />}>
-              Browse listings
-            </Button>
-          </div>
+          isReceived ? (
+            <p className="text-sm text-muted-foreground">
+              No visits booked on your listings yet.
+            </p>
+          ) : (
+            <div className="flex flex-col items-start gap-3 py-2">
+              <p className="text-sm text-muted-foreground">
+                You have not booked any inspections yet.
+              </p>
+              <Button variant="outline" size="sm" render={<Link href="/properties" />}>
+                Browse listings
+              </Button>
+            </div>
+          )
         ) : (
           bookings.map((b) => {
             const property =
               typeof b.property === 'object' && b.property ? (b.property as Property) : null
-            const ownerId = typeof b.owner === 'object' && b.owner ? b.owner.id : b.owner
-            const isMine = String(ownerId) === String(user.id)
             const status = STATUS[b.status] ?? STATUS.pending_payment
 
             return (
@@ -92,7 +113,7 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
                   {' · '}
                   {formatNaira(b.fee)}
                 </p>
-                {isMine && (
+                {isReceived && (
                   <p className="mt-2 text-sm">
                     Visitor: {b.visitorName}
                     {b.visitorPhone ? ` · ${b.visitorPhone}` : ''}

@@ -104,6 +104,8 @@ export default async function DashboardPage({
           </section>
         )}
 
+        {isOwner && <MyInspections user={user} mode="received" />}
+
         {user.role === 'user' && (
           <Card className="bg-accent/60">
             <CardContent className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
@@ -148,7 +150,7 @@ export default async function DashboardPage({
             </CardContent>
           </Card>
 
-          <MyInspections user={user} />
+          <MyInspections user={user} mode="booked" />
         </section>
 
         {isAdmin && (
