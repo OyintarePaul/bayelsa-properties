@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
+import { CalendarCheck } from 'lucide-react'
 import { startInspectionBooking } from '@/app/(frontend)/bookings/actions'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,7 @@ import { SLOT_TIMES } from '@/lib/booking-config'
 import { formatNaira } from '@/lib/property-options'
 
 const selectClass =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'h-11 w-full appearance-none rounded-xl border border-input bg-card px-3.5 text-sm shadow-xs outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30'
 
 type Props = {
   propertyId: number
@@ -43,9 +44,23 @@ export function BookInspectionForm({ propertyId, fee, min, max, state }: Props) 
       setBusy(false)
       return
     }
-    // Stay busy while the browser leaves for Paystack
+
     window.location.href = res.url
   }
+
+  const header = (
+    <div className="flex items-start gap-3">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+        <CalendarCheck className="size-5" />
+      </span>
+      <div>
+        <p className="font-bold">Book an inspection</p>
+        <p className="text-sm text-muted-foreground">
+          Inspection fee: {formatNaira(fee)}. Visits run Monday to Saturday.
+        </p>
+      </div>
+    </div>
+  )
 
   if (state === 'owner') {
     return (
@@ -60,11 +75,18 @@ export function BookInspectionForm({ propertyId, fee, min, max, state }: Props) 
   if (state === 'guest') {
     return (
       <Card>
-        <CardContent className="space-y-3 p-6">
-          <p className="font-medium">Book an inspection</p>
-          <p className="text-sm text-muted-foreground">
-            Log in to choose a visit time. The inspection fee is {formatNaira(fee)}.
-          </p>
+        <CardContent className="space-y-4 p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+              <CalendarCheck className="size-5" />
+            </span>
+            <div>
+              <p className="font-bold">Book an inspection</p>
+              <p className="text-sm text-muted-foreground">
+                Log in to choose a visit time. The inspection fee is {formatNaira(fee)}.
+              </p>
+            </div>
+          </div>
           <Button variant="outline" className="w-full" render={<Link href="/login" />}>
             Log in to book
           </Button>
@@ -75,15 +97,10 @@ export function BookInspectionForm({ propertyId, fee, min, max, state }: Props) 
 
   return (
     <Card>
-      <CardContent className="space-y-4 p-6">
-        <div>
-          <p className="font-medium">Book an inspection</p>
-          <p className="text-sm text-muted-foreground">
-            Inspection fee: {formatNaira(fee)}. Visits run Monday to Saturday.
-          </p>
-        </div>
+      <CardContent className="space-y-5 p-6">
+        {header}
 
-        <form onSubmit={onSubmit} className="space-y-3">
+        <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="inspection-date">Date</Label>
             <Input id="inspection-date" name="date" type="date" min={min} max={max} required />
@@ -91,10 +108,20 @@ export function BookInspectionForm({ propertyId, fee, min, max, state }: Props) 
 
           <div className="space-y-2">
             <Label htmlFor="inspection-time">Time</Label>
-            <select id="inspection-time" name="time" className={selectClass} required defaultValue="">
-              <option value="" disabled>Choose a time</option>
+            <select
+              id="inspection-time"
+              name="time"
+              className={selectClass}
+              required
+              defaultValue=""
+            >
+              <option value="" disabled>
+                Choose a time
+              </option>
               {SLOT_TIMES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
               ))}
             </select>
           </div>
@@ -105,7 +132,7 @@ export function BookInspectionForm({ propertyId, fee, min, max, state }: Props) 
             </Alert>
           )}
 
-          <Button type="submit" className="w-full" disabled={busy}>
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? 'Taking you to payment...' : `Pay ${formatNaira(fee)} and book`}
           </Button>
         </form>

@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowLeft, Landmark, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PropertyGallery } from '@/components/properties/property-gallery'
+import { BookInspectionForm } from '@/components/properties/book-inspection-form'
 import { phoneHref, whatsappHref } from '@/lib/contact'
 import { getVisibleProperty } from '@/lib/property-detail'
-import { BookInspectionForm } from '@/components/properties/book-inspection-form'
 import { INSPECTION_FEE_NAIRA } from '@/lib/booking-config'
 import { bookingRange } from '@/lib/booking-dates'
 import { getCurrentUser } from '@/lib/session'
@@ -30,11 +30,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params
   const result = await getVisibleProperty(id)
-  if (!result) return { title: 'Listing not found | Bayelsa Properties' }
+
+  if (!result) return { title: 'Listing not found' }
 
   const { property } = result
   return {
-    title: `${property.title} | Bayelsa Properties`,
+    title: property.title,
     description: property.description.slice(0, 155),
   }
 }
@@ -52,7 +53,6 @@ export default async function PropertyDetailPage({
   const images = (property.images ?? []).filter(
     (i): i is Media => typeof i === 'object' && i !== null,
   )
-
   const isApproved = property.status === 'approved'
   const user = await getCurrentUser()
   const range = bookingRange()
@@ -65,24 +65,24 @@ export default async function PropertyDetailPage({
       : 'visitor'
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <main className="min-h-screen bg-muted/40">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-8">
         <Link
           href="/properties"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex w-fit items-center gap-1.5 rounded-lg text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           Back to listings
         </Link>
 
         {canManage && !isApproved && (
-          <div className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
             {property.status === 'pending' && (
-              <p className="font-medium">Awaiting admin approval</p>
+              <p className="font-semibold">Awaiting admin approval</p>
             )}
             {property.status === 'rejected' && (
               <>
-                <p className="font-medium">This listing was not approved</p>
+                <p className="font-semibold">This listing was not approved</p>
                 {property.rejectionReason && (
                   <p className="mt-1">Reason: {property.rejectionReason}</p>
                 )}
@@ -94,14 +94,14 @@ export default async function PropertyDetailPage({
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:items-start">
           <div className="space-y-6">
             <PropertyGallery images={images} title={property.title} />
 
             <Card>
-              <CardContent className="space-y-4 p-6">
+              <CardContent className="space-y-5 p-6 sm:p-8">
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">
+                  <Badge variant="default">
                     {labelFor(LISTING_TYPE_OPTIONS, property.listingType)}
                   </Badge>
                   <Badge variant="outline">
@@ -109,36 +109,41 @@ export default async function PropertyDetailPage({
                   </Badge>
                 </div>
 
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
                   {property.title}
                 </h1>
 
-                <p className="flex items-center gap-1.5 text-muted-foreground">
-                  <MapPin className="size-4 shrink-0" />
-                  {property.address}, {labelFor(LGA_OPTIONS, property.lga)}
-                </p>
-
-                {property.landmark && (
-                  <p className="text-sm text-muted-foreground">
-                    Landmark: {property.landmark}
+                <div className="flex flex-col gap-2 text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-6">
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="size-4 shrink-0" />
+                    {property.address}, {labelFor(LGA_OPTIONS, property.lga)}
                   </p>
-                )}
+                  {property.landmark && (
+                    <p className="flex items-center gap-1.5">
+                      <Landmark className="size-4 shrink-0" />
+                      Landmark: {property.landmark}
+                    </p>
+                  )}
+                </div>
 
-                <p className="whitespace-pre-line leading-relaxed">
-                  {property.description}
-                </p>
+                <div className="border-t pt-6">
+                  <h2 className="mb-3 text-lg font-bold">About this property</h2>
+                  <p className="leading-relaxed whitespace-pre-line text-muted-foreground">
+                    {property.description}
+                  </p>
+                </div>
               </CardContent>
             </Card>
           </div>
 
-          <aside className="lg:sticky lg:top-6 lg:self-start">
+          <aside className="space-y-6 lg:sticky lg:top-24">
             <Card>
-              <CardContent className="space-y-5 p-6">
+              <CardContent className="space-y-6 p-6">
                 <div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm font-semibold text-muted-foreground">
                     {labelFor(LISTING_TYPE_OPTIONS, property.listingType)}
                   </p>
-                  <p className="mt-1 text-3xl font-semibold tracking-tight">
+                  <p className="mt-1 text-3xl font-extrabold tracking-tight text-primary">
                     {formatNaira(property.price)}
                   </p>
                 </div>
@@ -146,6 +151,7 @@ export default async function PropertyDetailPage({
                 <div className="grid gap-3">
                   <Button
                     size="lg"
+                    className="w-full"
                     render={
                       <a
                         href={whatsappHref(property.whatsapp)}
@@ -154,17 +160,17 @@ export default async function PropertyDetailPage({
                       />
                     }
                   >
-                    <MessageCircle className="size-4" />
+                    <MessageCircle />
                     Chat on WhatsApp
                   </Button>
-
                   {property.phone && (
                     <Button
                       size="lg"
                       variant="outline"
+                      className="w-full"
                       render={<a href={phoneHref(property.phone)} />}
                     >
-                      <Phone className="size-4" />
+                      <Phone />
                       Call owner
                     </Button>
                   )}
@@ -173,15 +179,13 @@ export default async function PropertyDetailPage({
             </Card>
 
             {isApproved && (
-                <div className="mt-6">
-                  <BookInspectionForm
-                    propertyId={property.id}
-                    fee={INSPECTION_FEE_NAIRA}
-                    min={range.min}
-                    max={range.max}
-                    state={bookingState}
-                  />
-                </div>
+              <BookInspectionForm
+                propertyId={property.id}
+                fee={INSPECTION_FEE_NAIRA}
+                min={range.min}
+                max={range.max}
+                state={bookingState}
+              />
             )}
           </aside>
         </div>
