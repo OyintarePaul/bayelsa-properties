@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
 import { ListingForm, type ListingFormInitial } from '@/components/dashboard/listing-form'
 import { getVisibleProperty } from '@/lib/property-detail'
 import { getCurrentUser } from '@/lib/session'
@@ -7,11 +9,10 @@ import type { Media } from '@/payload-types'
 
 type Params = Promise<{ id: string }>
 
-export const metadata: Metadata = { title: 'Edit listing | Bayelsa Properties' }
+export const metadata: Metadata = { title: 'Edit listing' }
 
 export default async function EditListingPage({ params }: { params: Params }) {
   const { id } = await params
-
   const user = await getCurrentUser()
   if (!user) redirect('/login')
 
@@ -19,7 +20,6 @@ export default async function EditListingPage({ params }: { params: Params }) {
   if (!result || !result.canManage) notFound()
 
   const { property } = result
-
   const photos = (property.images ?? [])
     .filter((i): i is Media & { url: string } => typeof i === 'object' && i !== null && Boolean(i.url))
     .map((i) => ({ id: i.id, url: i.url, alt: i.alt }))
@@ -41,12 +41,22 @@ export default async function EditListingPage({ params }: { params: Params }) {
   }
 
   return (
-    <main className="min-h-screen bg-muted/30">
-      <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Edit listing</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{property.title}</p>
+    <main className="min-h-screen bg-muted/40">
+      <div className="mx-auto max-w-3xl space-y-8 px-4 py-8 sm:py-10">
+        <div className="space-y-4">
+          <Link
+            href="/dashboard"
+            className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" />
+            Back to dashboard
+          </Link>
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Edit listing</h1>
+            <p className="mt-2 text-muted-foreground">{property.title}</p>
+          </div>
         </div>
+
         <ListingForm
           mode="edit"
           listingId={property.id}

@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { FileText, ImagePlus, MapPin, Phone, X } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -20,9 +21,10 @@ const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 5 * 1024 * 1024
 
 const selectClass =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'h-11 w-full rounded-xl border border-input bg-card px-3.5 text-sm shadow-xs outline-none transition-colors focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30'
+
 const textareaClass =
-  'min-h-28 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'min-h-32 w-full rounded-xl border border-input bg-card px-3.5 py-2.5 text-sm shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-ring/30'
 
 type Fields = Record<string, string>
 type FieldEl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -111,7 +113,6 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
     if (busy) return
     setError(null)
 
-    // Check everything before uploading any photos
     const check = validateListing(fields, total)
     if (!check.ok) {
       setError(check.error)
@@ -123,7 +124,6 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
       for (let i = 0; i < added.length; i++) {
         setStage(`Preparing photo ${i + 1} of ${added.length}...`)
         const resized = await resizeImage(added[i].file)
-
         setStage(`Uploading photo ${i + 1} of ${added.length}...`)
         const fd = new FormData()
         fd.append('file', resized)
@@ -140,7 +140,6 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
           : await updateListing(listingId as number, fields, imageIds)
       if (!res.ok) throw new Error(res.error)
 
-      // Tells the dashboard which message to show
       const saved =
         mode === 'create' ? 'pending' : isAdmin ? 'updated' : 'resubmitted'
       router.push(`/dashboard?saved=${saved}`)
@@ -159,8 +158,12 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <Card>
-        <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
+      <Section
+        icon={<FileText className="size-5" />}
+        title="Basic details"
+        description="What is it, and how much is it?"
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="title">Title</Label>
             <Input
@@ -210,6 +213,25 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
             />
           </div>
 
+          <div className="space-y-2 sm:col-span-2">
+            <Label htmlFor="description">Description</Label>
+            <textarea
+              id="description"
+              value={fields.description}
+              onChange={setField('description')}
+              className={textareaClass}
+              required
+            />
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        icon={<MapPin className="size-5" />}
+        title="Location"
+        description="Help buyers find the property."
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="lga">Local government area</Label>
             <select id="lga" value={fields.lga} onChange={setField('lga')} className={selectClass} required>
@@ -234,22 +256,15 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
               placeholder="e.g. Near the community primary school"
             />
           </div>
+        </div>
+      </Section>
 
-          <div className="space-y-2 sm:col-span-2">
-            <Label htmlFor="description">Description</Label>
-            <textarea
-              id="description"
-              value={fields.description}
-              onChange={setField('description')}
-              className={textareaClass}
-              required
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="grid gap-4 p-6 sm:grid-cols-2">
+      <Section
+        icon={<Phone className="size-5" />}
+        title="Contact"
+        description="Where interested buyers can reach you."
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="whatsapp">WhatsApp number</Label>
             <Input
@@ -261,74 +276,65 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
               required
             />
           </div>
+
           <div className="space-y-2">
             <Label htmlFor="phone">Phone (optional)</Label>
             <Input id="phone" type="tel" value={fields.phone} onChange={setField('phone')} />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </Section>
 
-      <Card>
-        <CardContent className="space-y-4 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="font-medium">Photos</p>
-              <p className="text-sm text-muted-foreground">
-                {total} of {MAX_PHOTOS} added. The first photo is the cover.
-              </p>
-            </div>
-            <Label
-              htmlFor="photos"
-              className={`inline-flex h-9 cursor-pointer items-center rounded-md border bg-background px-4 text-sm font-medium hover:bg-muted ${
-                total >= MAX_PHOTOS || busy ? 'pointer-events-none opacity-50' : ''
-              }`}
-            >
-              Add photos
-            </Label>
-            <input
-              id="photos"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              className="sr-only"
-              disabled={total >= MAX_PHOTOS || busy}
-              onChange={(e) => {
-                addFiles(e.target.files)
-                e.target.value = ''
-              }}
-            />
+      <Section
+        icon={<ImagePlus className="size-5" />}
+        title="Photos"
+        description={`${total} of ${MAX_PHOTOS} added. The first photo is the cover.`}
+      >
+        <div>
+          <input
+            id="photos"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            className="sr-only"
+            disabled={total >= MAX_PHOTOS || busy}
+            onChange={(e) => {
+              addFiles(e.target.files)
+              e.target.value = ''
+            }}
+          />
+          <Button
+            variant="outline"
+            render={<label htmlFor="photos" />}
+            className={total >= MAX_PHOTOS || busy ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+          >
+            <ImagePlus />
+            Add photos
+          </Button>
+        </div>
+
+        {total > 0 && (
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+            {existing.map((p, i) => (
+              <PhotoTile
+                key={`e-${p.id}`}
+                src={p.url}
+                alt={p.alt}
+                cover={i === 0}
+                onRemove={() => setExisting(existing.filter((x) => x.id !== p.id))}
+              />
+            ))}
+            {added.map((p, i) => (
+              <PhotoTile
+                key={p.key}
+                src={p.preview}
+                alt={p.file.name}
+                cover={existing.length === 0 && i === 0}
+                onRemove={() => removeNew(p.key)}
+              />
+            ))}
           </div>
-
-          {total > 0 && (
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-              {existing.map((p, i) => (
-                <PhotoTile
-                  key={`e-${p.id}`}
-                  src={p.url}
-                  alt={p.alt}
-                  cover={i === 0}
-                  onRemove={() => setExisting(existing.filter((x) => x.id !== p.id))}
-                />
-              ))}
-              {added.map((p, i) => (
-                <PhotoTile
-                  key={p.key}
-                  src={p.preview}
-                  alt={p.file.name}
-                  cover={existing.length === 0 && i === 0}
-                  onRemove={() => removeNew(p.key)}
-                />
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {mode === 'edit' && !isAdmin && (
-        <p className="text-sm text-muted-foreground">
-          Saving changes hides this listing until an admin approves it again.
-        </p>
-      )}
+        )}
+      </Section>
 
       {error && (
         <Alert variant="destructive">
@@ -336,10 +342,46 @@ export function ListingForm({ mode, listingId, initial, isAdmin }: Props) {
         </Alert>
       )}
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>
-        {stage ?? submitLabel}
-      </Button>
+      <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          {mode === 'edit' && !isAdmin
+            ? 'Saving changes hides this listing until an admin approves it again.'
+            : ''}
+        </p>
+        <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={busy}>
+          {stage ?? submitLabel}
+        </Button>
+      </div>
     </form>
+  )
+}
+
+function Section({
+  icon,
+  title,
+  description,
+  children,
+}: {
+  icon: React.ReactNode
+  title: string
+  description: string
+  children: React.ReactNode
+}) {
+  return (
+    <Card>
+      <CardContent className="space-y-6 p-6 sm:p-8">
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+            {icon}
+          </span>
+          <div>
+            <h2 className="font-bold">{title}</h2>
+            <p className="text-sm text-muted-foreground">{description}</p>
+          </div>
+        </div>
+        {children}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -355,11 +397,11 @@ function PhotoTile({
   onRemove: () => void
 }) {
   return (
-    <div className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
+    <div className="relative aspect-square overflow-hidden rounded-xl bg-muted">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} className="size-full object-cover" />
       {cover && (
-        <span className="absolute left-2 top-2 rounded bg-background/90 px-1.5 py-0.5 text-xs font-medium">
+        <span className="absolute top-2 left-2 rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
           Cover
         </span>
       )}
@@ -367,9 +409,9 @@ function PhotoTile({
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${alt}`}
-        className="absolute right-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium shadow hover:bg-background"
+        className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-card/90 shadow-sm transition-colors hover:bg-card"
       >
-        Remove
+        <X className="size-4" />
       </button>
     </div>
   )
