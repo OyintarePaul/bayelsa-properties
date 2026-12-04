@@ -1,11 +1,12 @@
+import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { CalendarCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { SLOT_TIMES } from '@/lib/booking-config'
 import { formatNaira } from '@/lib/property-options'
-import Link from "next/link";
 import type { Booking, Property } from '@/payload-types'
 
 const STATUS: Record<string, { label: string; className: string }> = {
@@ -35,7 +36,6 @@ const timeLabel = Object.fromEntries(SLOT_TIMES.map((s) => [s.value, s.label]))
 
 export async function MyInspections({ user }: { user: { id: number | string; name: string } }) {
   const payload = await getPayload({ config })
-  // Access rules decide which bookings this user can read
   const { docs } = await payload.find({
     collection: 'bookings',
     sort: '-createdAt',
@@ -44,14 +44,25 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
     user,
     overrideAccess: false,
   })
+
   const bookings = docs as Booking[]
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">My inspections</CardTitle>
-        <CardDescription>Visits you have booked, and visits booked on your listings.</CardDescription>
+        <div className="flex items-start gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
+            <CalendarCheck className="size-5" />
+          </span>
+          <div>
+            <CardTitle className="text-base">My inspections</CardTitle>
+            <CardDescription>
+              Visits you have booked, and visits booked on your listings.
+            </CardDescription>
+          </div>
+        </div>
       </CardHeader>
+
       <CardContent className="space-y-3">
         {bookings.length === 0 ? (
           <div className="flex flex-col items-start gap-3 py-2">
@@ -62,15 +73,16 @@ export async function MyInspections({ user }: { user: { id: number | string; nam
           </div>
         ) : (
           bookings.map((b) => {
-            const property = typeof b.property === 'object' && b.property ? (b.property as Property) : null
+            const property =
+              typeof b.property === 'object' && b.property ? (b.property as Property) : null
             const ownerId = typeof b.owner === 'object' && b.owner ? b.owner.id : b.owner
             const isMine = String(ownerId) === String(user.id)
             const status = STATUS[b.status] ?? STATUS.pending_payment
 
             return (
-              <div key={b.id} className="rounded-lg border p-4">
+              <div key={b.id} className="rounded-xl bg-muted/50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-medium">{property?.title ?? 'Listing'}</p>
+                  <p className="font-semibold">{property?.title ?? 'Listing'}</p>
                   <Badge variant="outline" className={status.className}>
                     {status.label}
                   </Badge>

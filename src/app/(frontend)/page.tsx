@@ -111,7 +111,7 @@ export default async function HomePage() {
           <Stat value={String(LGA_OPTIONS.length)} label="Areas covered" />
           <Stat
             value="100%"
-            label="Listings reviewed by an admin"
+            label="Listings verified by us"
             className="col-span-2 sm:col-span-1"
           />
         </div>
