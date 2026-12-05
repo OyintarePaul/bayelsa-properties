@@ -17,11 +17,13 @@ export function DeleteListingButton({ id, title }: { id: number; title: string }
     setBusy(true)
     setError(null)
     const res = await deleteListing(id)
+
     if (!res.ok) {
       setError(res.error)
       setBusy(false)
       return
     }
+
     router.refresh()
   }
 
@@ -30,7 +32,7 @@ export function DeleteListingButton({ id, title }: { id: number; title: string }
       <Button size="sm" variant="destructive" onClick={onDelete} disabled={busy}>
         {busy ? 'Deleting...' : 'Delete'}
       </Button>
-      {error && <span className="text-sm text-red-700">{error}</span>}
+      {error && <span className="text-sm text-destructive">{error}</span>}
     </>
   )
 }
